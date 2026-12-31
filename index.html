@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2f4b3c">
+<title>노트 제본소</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--g:#2f4b3c;--bg:#f4f1ea;--line:#d8d2c4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#222;font-family:system-ui,sans-serif;line-height:1.5}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-size:1.5rem;color:var(--g)}h2{font-size:1.1rem;margin:0 0 10px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.hide{display:none}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sizes label{border:2px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}
+.sizes label:has(:checked){border-color:var(--g);background:#eaf1ec}
+.sizes input{position:absolute;opacity:0}
+small{display:block;color:#666}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}
+input[type=number],input[type=text],select{font-size:1rem;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input[type=number]{width:90px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--g)}
+button,.btn{display:block;width:100%;font-size:1.1rem;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;text-align:center;text-decoration:none;margin-top:8px}
+#file{width:100%;padding:24px 10px;border:2px dashed var(--line);border-radius:10px}
+.warn{color:#a4441c}
+#preview{display:flex;flex-wrap:wrap;gap:10px}
+figure{margin:0;font-size:.8rem;text-align:center}
+svg{background:#fff;border:1px solid #999;display:block}
+</style>
+</head>
+<body>
+<main>
+<h1>📒 노트 제본소</h1>
+<section>
+<h2>1. PDF 올리기</h2>
+<input type="file" id="file" accept="application/pdf,.pdf">
+<div id="info"></div>
+<small>파일은 이 기기 안에서만 처리되며 어디에도 전송되지 않아요.</small>
+</section>
+
+<div id="options" class="hide">
+<section>
+<h2>2. 노트 크기</h2>
+<div class="sizes" id="sizes"></div>
+</section>
+
+<section>
+<h2>3. 편의 기능</h2>
+<div class="row"><label for="range">사용할 쪽 (비우면 전체)</label><input type="text" id="range" placeholder="예: 1-20, 25"></div>
+<div class="row"><label for="front">앞에 넣을 빈 쪽 수</label><input type="number" id="front" value="0" min="0" max="50"></div>
+<div class="row"><label for="back">뒤에 넣을 빈 쪽 수</label><input type="number" id="back" value="0" min="0" max="200"></div>
+<div class="row"><label for="lastcover">원본 마지막 쪽을 뒤표지로<small>남는 빈 쪽을 그 앞에 넣어요</small></label><input type="checkbox" id="lastcover"></div>
+<div class="row"><label for="pattern">빈 쪽 모양</label><select id="pattern"><option value="none">백지</option><option value="line">줄</option><option value="grid">모눈</option><option value="dot">점</option></select></div>
+<div class="row"><label for="num">쪽번호 넣기</label><input type="checkbox" id="num"></div>
+<div id="numopts" class="hide">
+<div class="row"><label for="numpos">번호 위치</label><select id="numpos"><option value="outer">아래 바깥쪽</option><option value="center">아래 가운데</option><option value="top">위 바깥쪽</option></select></div>
+<div class="row"><label for="numfrom">책의 몇 번째 쪽부터<small>표지를 빼려면 2나 3</small></label><input type="number" id="numfrom" value="1" min="1"></div>
+<div class="row"><label for="numstart">시작 번호</label><input type="number" id="numstart" value="1" min="0"></div>
+</div>
+<div class="row"><label for="trim">원본 여백 잘라 글자 키우기 (%)<small>네 변을 같은 비율로 잘라요</small></label><input type="number" id="trim" value="0" min="0" max="20"></div>
+<div class="row"><label for="outer">바깥 여백 (mm)</label><input type="number" id="outer" value="5" min="0" max="20"></div>
+<div class="row"><label for="inner">제본 쪽 여백 (mm)</label><input type="number" id="inner" value="5" min="0" max="25"></div>
+<div class="row"><label for="sig">묶음 나누기<small>두꺼우면 여러 묶음으로 꿰매요</small></label><select id="sig"><option value="0">전체를 한 묶음</option><option value="16">16쪽씩</option><option value="32">32쪽씩</option><option value="48">48쪽씩</option></select></div>
+</section>
+
+<section>
+<h2>4. 제본선과 인쇄</h2>
+<div class="row"><label for="fold">접는 선 (점선)</label><input type="checkbox" id="fold" checked></div>
+<div class="row"><label for="cut">자르는 선 (실선)</label><input type="checkbox" id="cut" checked></div>
+<div class="row"><label for="holes">바느질 구멍 표시</label><select id="holes"><option value="0">없음</option><option value="3" selected>3개</option><option value="5">5개</option></select></div>
+<div class="row"><label for="flip">프린터 양면 설정<small>인쇄할 때 고를 값과 같게</small></label><select id="flip"></select></div>
+<div class="row"><label for="test">시험용: A4 첫 1장(앞뒤)만 만들기</label><input type="checkbox" id="test"></div>
+</section>
+
+<section>
+<h2>배치 미리보기</h2>
+<div id="summary"></div>
+<div id="preview"></div>
+<button id="make">책자 PDF 만들기</button>
+<div id="result"></div>
+</section>
+</div>
+</main>
+<script src="pdf-lib.min.js"></script>
+<script>
+const MM = 72/25.4, $ = id => document.getElementById(id);
+// w,h: 완성된 한 쪽(mm). cols,rows: A4 한 면에 놓는 펼침면 수
+const SIZES = {
+  A5:{w:148.5,h:210,land:true,cols:1,rows:1},
+  A6:{w:105,h:148.5,land:false,cols:1,rows:2},
+  A7:{w:74.25,h:105,land:true,cols:2,rows:2},
+  B6:{w:128,h:182,land:true,cols:1,rows:1},
+  B7:{w:91,h:128,land:false,cols:1,rows:2}
+};
+let src, bytes, fileName, url;
+
+for (const [k,s] of Object.entries(SIZES)) {
+  $('sizes').insertAdjacentHTML('beforeend',
+   `<label><input type="radio" name="size" value="${k}" ${k==='A6'?'checked':''}><b>${k}</b><small>${Math.round(s.w)}×${Math.round(s.h)}mm<br>A4 1장 = ${s.cols*s.rows*4}쪽</small></label>`);
+}
+const size = () => SIZES[document.querySelector('[name=size]:checked').value];
+const num = id => { const e=$(id); return Math.min(+e.max||1e4, Math.max(+e.min||0, Math.round(+e.value||0))); };
+
+function flipOptions() {
+  const land = size().land;
+  $('flip').innerHTML = land
+    ? '<option value="short">짧은 쪽 넘김</option><option value="long">긴 쪽 넘김</option>'
+    : '<option value="long">긴 쪽 넘김</option><option value="short">짧은 쪽 넘김</option>';
+}
+
+function parseRange(text, n) {
+  if (!text.trim()) return [...Array(n).keys()];
+  const out = [];
+  for (const part of text.split(',')) {
+    const m = part.trim().match(/^(\d+)(?:\s*[-~]\s*(\d+))?$/);
+    if (!m) throw new Error('쪽 범위는 "1-20, 25"처럼 적어주세요.');
+    const a = +m[1], b = +(m[2] || m[1]);
+    if (a < 1 || b > n || a > b) throw new Error(`쪽 범위는 1~${n} 안에서 적어주세요.`);
+    for (let i=a; i<=b; i++) out.push(i-1);
+  }
+  return out;
+}
+
+// 책의 쪽 목록(원본 번호 또는 null=빈 쪽) → 접지(leaf) → A4 종이
+function plan() {
+  const s = size();
+  let body = parseRange($('range').value, src.getPageCount()), tail = [];
+  if ($('lastcover').checked && body.length > 1) tail = [body.pop()];
+  const pages = [...Array(num('front')).fill(null), ...body, ...Array(num('back')).fill(null)];
+  while ((pages.length + tail.length) % 4) pages.push(null);
+  pages.push(...tail);
+  const total = pages.length, per = +$('sig').value || total, leaves = [];
+  for (let start=0, g=1; start<total; start+=per, g++) {
+    const n = Math.min(per, total-start);
+    for (let i=0; i<n/4; i++) leaves.push({sig:g,
+      front:[start+n-1-2*i, start+2*i], back:[start+2*i+1, start+n-2-2*i]});
+  }
+  // 잘라서 겹치기만 하면 순서가 맞도록: 같은 자리의 더미가 연속된 접지가 되게 배치
+  const slots = s.cols*s.rows, count = Math.ceil(leaves.length/slots), sheets = [];
+  for (let p=0; p<count; p++)
+    sheets.push([...Array(slots).keys()].map(k => leaves[k*count+p] || null));
+  return {s, pages, sheets, leaves};
+}
+
+function preview() {
+  if (!src) return;
+  $('result').innerHTML = '';
+  try {
+    const {s,pages,sheets,leaves} = plan();
+    const sigs = leaves.length ? leaves[leaves.length-1].sig : 0;
+    $('summary').innerHTML = `<p>책 <b>${pages.length}쪽</b> (빈 쪽 ${pages.filter(x=>x===null).length}) · A4 <b>${sheets.length}장</b> 양면 · ${sigs}묶음<br><small>숫자는 완성된 책의 쪽 순서예요. 괄호는 빈 쪽.</small></p>`;
+    const W = s.land?297:210, H = s.land?210:297, mx=(W-s.cols*2*s.w)/2, my=(H-s.rows*s.h)/2;
+    let html = '';
+    sheets.slice(0,2).forEach((sheet,p) => ['front','back'].forEach(side => {
+      let g = '';
+      sheet.forEach((leaf,k) => {
+        if (!leaf) return;
+        let c = k%s.cols; const r = Math.floor(k/s.cols);
+        if (side==='back') c = s.cols-1-c;
+        leaf[side].forEach((i,j) => {
+          const x = mx+(c*2+j)*s.w, y = my+r*s.h;
+          g += `<rect x="${x}" y="${y}" width="${s.w}" height="${s.h}" fill="none" stroke="#999"/><text x="${x+s.w/2}" y="${y+s.h/2+8}" font-size="24" text-anchor="middle">${pages[i]===null?`(${i+1})`:i+1}</text>`;
+        });
+      });
+      html += `<figure><svg width="${W*.55}" height="${H*.55}" viewBox="0 0 ${W} ${H}">${g}</svg>A4 ${p+1}장 ${side==='front'?'앞':'뒤'}</figure>`;
+    }));
+    $('preview').innerHTML = html;
+    $('make').disabled = false;
+  } catch (e) {
+    $('summary').innerHTML = `<p class="warn">${e.message}</p>`;
+    $('preview').innerHTML = ''; $('make').disabled = true;
+  }
+}
+
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  src = null; $('options').classList.add('hide'); $('info').textContent = '읽는 중…';
+  try {
+    bytes = await f.arrayBuffer();
+    src = await PDFLib.PDFDocument.load(bytes);
+    fileName = f.name.replace(/\.pdf$/i,'');
+    const n = src.getPageCount();
+    const annotated = src.getPages().some(p => {
+      const a = p.node.Annots(); if (!a) return false;
+      return a.asArray().some((_,i) => String(a.lookup(i)?.get?.(PDFLib.PDFName.of('Subtype'))) !== '/Link');
+    });
+    $('info').innerHTML = `<p><b></b> · ${n}쪽</p>` + (annotated ? '<p class="warn">⚠ 이 PDF의 주석(형광펜, 메모, 손글씨, 입력칸)은 결과에 빠져요. 먼저 "PDF로 인쇄"해서 저장한 파일을 올려주세요.</p>' : '');
+    $('info').querySelector('b').textContent = f.name;
+    $('range').value = '';
+    $('options').classList.remove('hide');
+    preview();
+  } catch (err) {
+    src = null;
+    $('info').innerHTML = `<p class="warn">${/encrypt/i.test(err.message) ? '암호나 보안이 걸린 PDF예요. 보안을 푼 뒤 올려주세요.' : 'PDF를 읽지 못했어요. 파일이 손상되었는지 확인해주세요.'}</p>`;
+  }
+};
+
+async function build() {
+  const {PDFDocument, StandardFonts, rgb, degrees, pushGraphicsState, popGraphicsState, concatTransformationMatrix} = PDFLib;
+  const {s,pages,sheets} = plan();
+  const list = $('test').checked ? sheets.slice(0,1) : sheets;
+  const out = await PDFDocument.create();
+  const font = await out.embedFont(StandardFonts.Helvetica);
+
+  // 필요한 원본 쪽만 한 번에 담기 (글꼴 중복 방지)
+  const need = [...new Set(list.flat().filter(Boolean).flatMap(l => [...l.front,...l.back]).map(i=>pages[i]).filter(x=>x!==null))]
+    .filter(i => src.getPage(i).node.Contents());
+  const t = num('trim')/100;
+  const boxes = need.map(i => {
+    const p = src.getPage(i), c = p.getCropBox();
+    return {left:c.x+c.width*t, bottom:c.y+c.height*t, right:c.x+c.width*(1-t), top:c.y+c.height*(1-t)};
+  });
+  const emb = need.length ? await out.embedPages(need.map(i=>src.getPage(i)), boxes) : [];
+  const map = new Map(need.map((i,k) => [i, {e:emb[k], rot:((src.getPage(i).getRotation().angle%360)+360)%360}]));
+
+  const gray = rgb(.55,.55,.55), pale = rgb(.75,.78,.8);
+  const PW = (s.land?297:210)*MM, PH = (s.land?210:297)*MM;
+  const w = s.w*MM, h = s.h*MM, om = num('outer')*MM, im = num('inner')*MM;
+  const mx = (PW-s.cols*2*w)/2, my = (PH-s.rows*h)/2;
+  const line = (pg,x1,y1,x2,y2,o={}) => pg.drawLine({start:{x:x1,y:y1}, end:{x:x2,y:y2}, thickness:.4, color:gray, ...o});
+
+  function blank(pg,x,y,bw,bh) {
+    const kind = $('pattern').value; if (kind==='none') return;
+    const step = (kind==='line'?7:5)*MM;
+    if (kind!=='dot') for (let v=y+bh; v>=y-.1; v-=step) line(pg,x,v,x+bw,v,{color:pale});
+    const low = y+bh - Math.floor(bh/step)*step;
+    if (kind==='grid') for (let u=x; u<=x+bw+.1; u+=step) line(pg,u,low,u,y+bh,{color:pale});
+    if (kind==='dot') for (let v=y+bh; v>=y-.1; v-=step) for (let u=x; u<=x+bw+.1; u+=step) pg.drawCircle({x:u,y:v,size:.6,color:gray});
+  }
+
+  function page(pg, i, x, y, isLeft) {
+    const numbered = $('num').checked && i+1 >= num('numfrom') && (pages[i]!==null || $('pattern').value!=='none');
+    const pos = $('numpos').value, band = numbered ? 4*MM : 0;
+    const bx = x + (isLeft?om:im), bw = w-om-im;
+    const by = y + om + (pos!=='top'?band:0), bh = h-2*om-band;
+    const source = pages[i];
+    if (source===null) blank(pg,bx,by,bw,bh);
+    else if (map.has(source)) {
+      const {e,rot} = map.get(source), side = rot%180 !== 0;
+      const sw = side?e.height:e.width, sh = side?e.width:e.height;
+      const k = Math.min(bw/sw, bh/sh), ew = e.width*k, eh = e.height*k;
+      let px = bx+(bw-sw*k)/2, py = by+(bh-sh*k)/2;
+      if (rot===90) py += ew;
+      if (rot===180) { px += ew; py += eh; }
+      if (rot===270) px += eh;
+      pg.drawPage(e, {x:px, y:py, width:ew, height:eh, rotate:degrees(-rot)});
+    }
+    if (numbered) {
+      const text = String(num('numstart') + i + 1 - num('numfrom')), fs = s.w<80?6:8;
+      const tw = font.widthOfTextAtSize(text,fs);
+      const tx = pos==='center' ? x+(w-tw)/2 : isLeft ? x+om : x+w-om-tw;
+      const ty = pos==='top' ? y+h-om-fs*.8 : y+om;
+      pg.drawText(text, {x:tx, y:ty, size:fs, font});
+    }
+  }
+
+  for (const sheet of list) for (const side of ['front','back']) {
+    const pg = out.addPage([PW,PH]);
+    const back = side==='back';
+    // 좌우로 뒤집히는 설정이 아니면(위아래로 넘어가면) 뒷면을 180° 돌린다
+    const turn = back && $('flip').value !== (s.land?'short':'long');
+    if (turn) pg.pushOperators(pushGraphicsState(), concatTransformationMatrix(-1,0,0,-1,PW,PH));
+    sheet.forEach((leaf,k) => {
+      if (!leaf) return;
+      let c = k%s.cols; const r = Math.floor(k/s.cols);
+      if (back) c = s.cols-1-c;
+      const x = mx+c*2*w, y = my+(s.rows-1-r)*h, mid = x+w;
+      page(pg, leaf[side][0], x, y, true);
+      page(pg, leaf[side][1], mid, y, false);
+      // 접는 선과 구멍은 책 안쪽이 되는 뒷면에만 인쇄
+      if (back && $('fold').checked) line(pg,mid,y,mid,y+h,{dashArray:[3,3]});
+      const holes = back ? +$('holes').value : 0;
+      for (let n=0; n<holes; n++) {
+        const at = .12 + .76*n/(holes-1);
+        pg.drawCircle({x:mid, y:y+h*at, size:1.3, color:rgb(.2,.2,.2)});
+      }
+    });
+    if ($('cut').checked) {
+      for (let c=0; c<=s.cols; c++) { const x=mx+c*2*w; if (x>1 && x<PW-1) line(pg,x,0,x,PH); }
+      for (let r=0; r<=s.rows; r++) { const y=my+r*h; if (y>1 && y<PH-1) line(pg,0,y,PW,y); }
+    }
+    if (turn) pg.pushOperators(popGraphicsState());
+  }
+  return out.save();
+}
+
+$('make').onclick = async () => {
+  $('make').disabled = true; $('result').textContent = '만드는 중…';
+  await new Promise(r => setTimeout(r,30));
+  try {
+    const data = await build();
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([data], {type:'application/pdf'}));
+    const name = `${fileName}_${document.querySelector('[name=size]:checked').value}_책자${$('test').checked?'_시험':''}.pdf`;
+    const s = size(), slots = s.cols*s.rows;
+    $('result').innerHTML = `<a class="btn" id="dl">⬇ PDF 다운로드</a>
+    <ol><li><b>실제 크기(100%)</b>, 양면, 위에서 고른 넘김 방식으로 인쇄</li>
+    ${slots>1 ? `<li>A4를 1장이 맨 위에 오게 순서대로 쌓아 한꺼번에 자르기</li><li>잘린 더미를 ${s.cols>1?'왼쪽 위 → 오른쪽 위 → 왼쪽 아래 → 오른쪽 아래':'위쪽 → 아래쪽'} 순서로, 앞의 것이 위에 오게 포개기</li>` : '<li>A4를 1장이 맨 위에 오게 순서대로 쌓기'+(s.w===128?' 후 바깥 선대로 자르기':'')+'</li>'}
+    <li>맨 위 장이 가장 바깥. 점선이 안쪽에 오게, 아래 장을 차례로 안에 끼워 접기${+$('sig').value?' (묶음마다 따로)':''}</li></ol>`;
+    $('dl').href = url; $('dl').download = name;
+  } catch (e) {
+    console.error(e);
+    $('result').innerHTML = '<p class="warn">만들지 못했어요. 이 PDF를 "PDF로 인쇄"해 다시 저장한 뒤 시도해보세요.</p>';
+  }
+  $('make').disabled = false;
+};
+
+document.querySelectorAll('[name=size]').forEach(r => r.addEventListener('change', () => { flipOptions(); preview(); }));
+$('options').addEventListener('input', e => { if (e.target.name!=='size') { $('numopts').classList.toggle('hide', !$('num').checked); preview(); } });
+flipOptions();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

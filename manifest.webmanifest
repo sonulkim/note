@@ -1,0 +1,2 @@
+{"name":"노트 제본소","short_name":"노트 제본소","lang":"ko","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#f4f1ea","theme_color":"#2f4b3c",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
